@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRAFTVERSE | 作家とつながるハンドメイドSNS</title>
+    <!-- Tailwind CSS & Font Awesome -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* デザインシステムの定義 */
+        :root {
+            --sage: #8DAA91;
+            --beige: #F5F5DC;
+            --off-white: #FAFAFA;
+            --charcoal: #333333;
+        }
+
+        body {
+            background-color: var(--off-white);
+            color: var(--charcoal);
+            font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+
+        /* カスタムユーティリティ */
+        .bg-sage { background-color: var(--sage); }
+        .text-sage { color: var(--sage); }
+        .border-sage { border-color: var(--sage); }
+        .bg-beige { background-color: var(--beige); }
+        
+        .safe-area-bottom { padding-bottom: env(safe-area-inset-bottom); }
+        
+        /* スクロールバーのカスタマイズ */
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #ddd; border-radius: 10px; }
+
+        .active-tab { border-bottom: 2px solid var(--charcoal); font-weight: bold; }
+        .card-shadow { box-shadow: 0 2px 12px rgba(0,0,0,0.05); }
+
+        /* アニメーション */
+        @keyframes slide-up {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+        .animate-slide-up {
+            animation: slide-up 0.3s ease-out forwards;
+        }
+
+        /* スクロールバー非表示 */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="pb-20">
+
+    <div id="app">
+        <!-- ヘッダーナビゲーション -->
+        <header class="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-100 px-4 py-3 flex justify-between items-center">
+            <h1 class="text-xl font-bold tracking-widest text-charcoal cursor-pointer" onclick="navigate('home')">CRAFTVERSE</h1>
+            <div class="flex gap-4 items-center">
+                <button onclick="navigate('search')" class="text-gray-500 hover:text-charcoal transition-colors">
+                    <i class="fa-solid fa-magnifying-glass text-lg"></i>
+                </button>
+                <button onclick="navigate('notifications')" class="text-gray-500 relative hover:text-charcoal transition-colors">
+                    <i class="fa-solid fa-bell text-lg"></i>
+                    <span class="absolute -top-1 -right-1 bg-red-500 w-2 h-2 rounded-full border border-white"></span>
+                </button>
+            </div>
+        </header>
+
+        <!-- メイン表示エリア -->
+        <main id="main-content" class="max-w-md mx-auto min-h-screen">
+            <!-- JavaScriptによってコンテンツがここに挿入されます -->
+        </main>
+
+        <!-- ボトムナビゲーションバー -->
+        <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-100 flex justify-around items-center py-3 safe-area-bottom z-50">
+            <button onclick="navigate('home')" class="nav-item text-gray-400 flex flex-col items-center">
+                <i class="fa-solid fa-house text-xl"></i>
+                <span class="text-[10px] mt-1">ホーム</span>
+            </button>
+            <button onclick="navigate('explore')" class="nav-item text-gray-400 flex flex-col items-center">
+                <i class="fa-solid fa-compass text-xl"></i>
+                <span class="text-[10px] mt-1">発見</span>
+            </button>
+            <button onclick="openPostModal()" class="nav-item text-sage flex flex-col items-center transform transition-transform active:scale-95">
+                <i class="fa-solid fa-circle-plus text-4xl"></i>
+            </button>
+            <button onclick="navigate('messages')" class="nav-item text-gray-400 flex flex-col items-center">
+                <i class="fa-solid fa-paper-plane text-xl"></i>
+                <span class="text-[10px] mt-1">DM</span>
+            </button>
+            <button onclick="navigate('profile')" class="nav-item text-gray-400 flex flex-col items-center">
+                <i class="fa-solid fa-user text-xl"></i>
+                <span class="text-[10px] mt-1">マイページ</span>
+            </button>
+        </nav>
+
+        <!-- 投稿用モーダルウィンドウ -->
+        <div id="post-modal" class="fixed inset-0 bg-black/50 z-[60] hidden flex items-end">
+            <!-- 背景タップで閉じる -->
+            <div class="absolute inset-0" onclick="closePostModal()"></div>
+            <div class="bg-white w-full rounded-t-3xl p-6 animate-slide-up relative z-10">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-lg font-bold">新規作成</h2>
+                    <button onclick="closePostModal()" class="text-gray-400 p-2"><i class="fa-solid fa-xmark text-xl"></i></button>
+                </div>
+                <div class="grid grid-cols-2 gap-4 mb-8">
+                    <button class="flex flex-col items-center p-5 bg-off-white rounded-2xl border border-gray-100 hover:border-sage transition-colors">
+                        <i class="fa-solid fa-image text-2xl text-sage mb-2"></i>
+                        <span class="text-xs font-medium">作品・投稿</span>
+                    </button>
+                    <button class="flex flex-col items-center p-5 bg-off-white rounded-2xl border border-gray-100 hover:border-sage transition-colors">
+                        <i class="fa-solid fa-pen-nib text-2xl text-sage mb-2"></i>
+                        <span class="text-xs font-medium">ブログ記事</span>
+                    </button>
+                    <button class="flex flex-col items-center p-5 bg-off-white rounded-2xl border border-gray-100 hover:border-sage transition-colors">
+                        <i class="fa-solid fa-calendar-day text-2xl text-sage mb-2"></i>
+                        <span class="text-xs font-medium">イベント出店</span>
+                    </button>
+                    <button class="flex flex-col items-center p-5 bg-off-white rounded-2xl border border-gray-100 hover:border-sage transition-colors">
+                        <i class="fa-solid fa-gear text-2xl text-gray-400 mb-2"></i>
+                        <span class="text-xs font-medium">設定</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * アプリケーションの状態管理
+         */
+        let currentState = {
+            view: 'home',
+            profileTab: 'posts',
+            activeCategory: 'すべて',
+            user: {
+                id: 'me',
+                name: 'CRAFT USER',
+                handle: '@craft_user',
+                avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&h=150&fit=crop',
+                bio: 'くすみカラーを基調とした陶芸作品を作っています。土の温もりを感じる日常使いの器を目指しています。',
+                categories: ['陶芸', '生活雑貨'],
+                instagram: 'https://instagram.com',
+                shop: 'https://minne.com'
+            },
+            categories: ["多肉", "植物", "陶芸", "粘土", "木工", "革", "ガラス", "金属", "布", "布その他", "アクセサリー・ジュエリー", "アート", "占い", "お菓子", "食品", "飲みもの", "その他"],
+            posts: [
+                { id: 1, authorId: 101, author: '陶芸家ハル', avatar: 'https://i.pravatar.cc/150?u=101', image: 'https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?w=600&h=600&fit=crop', text: '新作のマグカップが焼き上がりました。今回のポイントはこの「くすみブルー」です。', likes: 24, comments: 3, category: '陶芸', date: '2時間前' },
+                { id: 2, authorId: 102, author: 'Succulent Garden', avatar: 'https://i.pravatar.cc/150?u=102', image: 'https://images.unsplash.com/photo-1459411552884-841db9b3cc2a?w=600&h=600&fit=crop', text: '多肉植物の寄せ植え。秋に向けて準備中。', likes: 56, comments: 8, category: '多肉', date: '5時間前' },
+                { id: 3, authorId: 103, author: 'Leather Craft K', avatar: 'https://i.pravatar.cc/150?u=103', image: 'https://images.unsplash.com/photo-1531938716357-224c16b5ace3?w=600&h=600&fit=crop', text: '手に馴染むイタリアンレザーの長財布。エイジングが楽しみな一品。', likes: 42, comments: 2, category: '革', date: '1日前' }
+            ],
+            blogs: [
+                { id: 1, title: '陶器のメンテナンスについて', date: '2024.03.15', summary: 'お気に入りの器を長くお使いいただくためのお手入れ方法をまとめました。' },
+                { id: 2, title: '制作の裏側：土選びのこだわり', date: '2024.03.10', summary: '作品の表情を決める「土」の選び方。私が信楽の土を使う理由。' }
+            ],
+            events: [
+                { id: 1, title: 'ヨコハマハンドメイドマルシェ', date: '2024.04.20', location: 'パシフィコ横浜' },
+                { id: 2, title: 'クリエイターズマーケット', date: '2024.05.12', location: 'ポートメッセなごや' }
+            ]
+        };
+
+        const mainContent = document.getElementById('main-content');
+
+        /**
+         * 画面遷移関数
+         */
+        function navigate(view) {
+            currentState.view = view;
+            updateNavUI(view);
+            render();
+            window.scrollTo(0, 0);
+        }
+
+        /**
+         * 下部ナビゲーションの見た目を更新
+         */
+        function updateNavUI(view) {
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => {
+                item.classList.remove('text-charcoal');
+                item.classList.add('text-gray-400');
+            });
+            
+            const viewIndexMap = { 'home': 0, 'explore': 1, 'messages': 3, 'profile': 4 };
+            const index = viewIndexMap[view];
+            if (index !== undefined) {
+                navItems[index].classList.remove('text-gray-400');
+                navItems[index].classList.add('text-charcoal');
+            }
+        }
+
+        /**
+         * 画面全体のリロード
+         */
+        function render() {
+            switch(currentState.view) {
+                case 'home': renderHome(); break;
+                case 'explore': renderExplore(); break;
+                case 'profile': renderProfile(); break;
+                case 'messages': renderMessages(); break;
+                case 'search': renderSearch(); break;
+                case 'notifications': renderNotifications(); break;
+                default: renderHome();
+            }
+        }
+
+        // --- ビューレンダリングロジック ---
+
+        function renderHome() {
+            let html = `
+                <div class="flex overflow-x-auto gap-3 px-4 py-4 bg-white no-scrollbar sticky top-[53px] z-40 border-b border-gray-50">
+                    <button onclick="setCategory('すべて')" class="px-4 py-1.5 rounded-full text-xs whitespace-nowrap transition-all ${currentState.activeCategory === 'すべて' ? 'bg-charcoal text-white' : 'bg-gray-100 text-gray-600'}">すべて</button>
+                    ${currentState.categories.map(cat => `
+                        <button onclick="setCategory('${cat}')" class="px-4 py-1.5 rounded-full text-xs whitespace-nowrap transition-all ${currentState.activeCategory === cat ? 'bg-charcoal text-white' : 'bg-gray-100 text-gray-600'}">${cat}</button>
+                    `).join('')}
+                </div>
+                
+                <div class="space-y-6 pb-10">
+                    ${currentState.posts
+                        .filter(p => currentState.activeCategory === 'すべて' || p.category === currentState.activeCategory)
+                        .map(post => renderPostCard(post)).join('')}
+                </div>
+            `;
+            mainContent.innerHTML = html;
+        }
+
+        function renderPostCard(post) {
+            return `
+                <div class="bg-white border-b border-gray-100">
+                    <div class="px-4 py-3 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <img src="${post.avatar}" class="w-9 h-9 rounded-full object-cover shadow-sm">
+                            <div>
+                                <h3 class="text-sm font-bold">${post.author}</h3>
+                                <span class="text-[10px] text-gray-400">${post.category} • ${post.date}</span>
+                            </div>
+                        </div>
+                        <button class="text-gray-400"><i class="fa-solid fa-ellipsis"></i></button>
+                    </div>
+                    <img src="${post.image}" class="w-full aspect-square object-cover bg-gray-50" loading="lazy">
+                    <div class="px-4 py-4">
+                        <div class="flex gap-5 mb-3">
+                            <button class="flex items-center gap-1.5 text-gray-600 hover:text-red-500 transition-colors"><i class="fa-regular fa-heart text-xl"></i> <span class="text-xs">${post.likes}</span></button>
+                            <button class="flex items-center gap-1.5 text-gray-600 hover:text-sage transition-colors"><i class="fa-regular fa-comment text-xl"></i> <span class="text-xs">${post.comments}</span></button>
+                            <button class="flex items-center gap-1.5 text-gray-600 ml-auto hover:text-charcoal transition-colors"><i class="fa-regular fa-bookmark text-xl"></i></button>
+                        </div>
+                        <p class="text-sm leading-relaxed">${post.text}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderExplore() {
+            mainContent.innerHTML = `
+                <div class="p-4">
+                    <h2 class="text-lg font-bold mb-4">注目の作家</h2>
+                    <div class="grid grid-cols-2 gap-4">
+                        ${[1,2,3,4,5,6].map(i => `
+                            <div class="bg-white rounded-2xl overflow-hidden card-shadow group">
+                                <img src="https://images.unsplash.com/photo-1493106819501-66d381c466f1?w=300&h=200&fit=crop&q=${i}" class="w-full h-24 object-cover">
+                                <div class="p-3 text-center -mt-8 relative">
+                                    <img src="https://i.pravatar.cc/150?u=${i+20}" class="w-16 h-16 rounded-full border-4 border-white mx-auto mb-2 object-cover shadow-sm">
+                                    <h4 class="text-xs font-bold">作家名 ${i}</h4>
+                                    <p class="text-[10px] text-gray-500 mb-2">${currentState.categories[i % currentState.categories.length]}</p>
+                                    <button class="w-full py-1.5 bg-sage text-white text-[10px] rounded-lg active:scale-95 transition-transform">プロフィール</button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderProfile() {
+            const u = currentState.user;
+            let tabContent = '';
+
+            if (currentState.profileTab === 'posts') {
+                tabContent = `<div class="grid grid-cols-3 gap-0.5 mt-0.5">
+                    ${[1,2,3,4,5,6].map(i => `
+                        <div class="aspect-square bg-gray-100 overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=300&h=300&fit=crop&q=${i}" class="w-full h-full object-cover hover:scale-110 transition-transform cursor-pointer">
+                        </div>
+                    `).join('')}
+                </div>`;
+            } else if (currentState.profileTab === 'blogs') {
+                tabContent = `<div class="p-4 space-y-4">
+                    ${currentState.blogs.map(blog => `
+                        <div class="p-4 bg-white border border-gray-100 rounded-xl hover:border-sage transition-colors">
+                            <h4 class="font-bold text-sm mb-1">${blog.title}</h4>
+                            <p class="text-[10px] text-gray-400 mb-2">${blog.date}</p>
+                            <p class="text-xs text-gray-600 line-clamp-2">${blog.summary}</p>
+                        </div>
+                    `).join('')}
+                </div>`;
+            } else if (currentState.profileTab === 'events') {
+                tabContent = `<div class="p-4 space-y-4">
+                    ${currentState.events.map(event => `
+                        <div class="flex gap-4 p-4 bg-white border border-gray-100 rounded-xl">
+                            <div class="text-center bg-sage/10 rounded-lg p-2 min-w-[50px] flex flex-col justify-center">
+                                <div class="text-sage text-[10px] font-bold leading-tight">${event.date.split('.')[1]}月</div>
+                                <div class="text-lg font-bold text-sage leading-tight">${event.date.split('.')[2]}</div>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-sm mb-1">${event.title}</h4>
+                                <p class="text-[10px] text-gray-500"><i class="fa-solid fa-location-dot mr-1"></i>${event.location}</p>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>`;
+            }
+
+            mainContent.innerHTML = `
+                <div class="bg-gradient-to-b from-beige/50 to-transparent pb-6 pt-2">
+                    <div class="p-6 text-center">
+                        <div class="relative inline-block mb-4">
+                            <img src="${u.avatar}" class="w-24 h-24 rounded-full border-4 border-white object-cover mx-auto shadow-md">
+                            <button class="absolute bottom-0 right-0 bg-white p-2 rounded-full shadow-lg border border-gray-50 text-gray-500 hover:text-sage"><i class="fa-solid fa-camera text-xs"></i></button>
+                        </div>
+                        <h2 class="text-xl font-bold mb-0.5">${u.name}</h2>
+                        <p class="text-xs text-gray-400 mb-4">${u.handle}</p>
+                        
+                        <div class="flex flex-wrap justify-center gap-2 mb-5">
+                            ${u.categories.map(c => `<span class="bg-white/80 px-3 py-1 rounded-full text-[10px] text-sage border border-sage/30 shadow-sm">${c}</span>`).join('')}
+                        </div>
+
+                        <p class="text-sm text-gray-600 px-4 mb-6 leading-relaxed max-w-sm mx-auto">${u.bio}</p>
+
+                        <div class="flex gap-3 justify-center mb-6">
+                            <a href="${u.instagram}" target="_blank" class="w-10 h-10 bg-white rounded-full flex items-center justify-center border border-gray-100 shadow-sm hover:text-sage"><i class="fa-brands fa-instagram text-xl"></i></a>
+                            <a href="${u.shop}" target="_blank" class="px-8 h-10 bg-charcoal text-white rounded-full flex items-center justify-center text-sm font-medium shadow-md active:scale-95 transition-transform">ショップを見る</a>
+                        </div>
+
+                        <div class="grid grid-cols-3 border-t border-gray-100 pt-6 max-w-xs mx-auto">
+                            <div><div class="font-bold text-lg">128</div><div class="text-[10px] text-gray-400 uppercase tracking-tighter">Followers</div></div>
+                            <div><div class="font-bold text-lg">42</div><div class="text-[10px] text-gray-400 uppercase tracking-tighter">Posts</div></div>
+                            <div><div class="font-bold text-lg">15</div><div class="text-[10px] text-gray-400 uppercase tracking-tighter">Blogs</div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white min-h-[400px]">
+                    <div class="flex border-b border-gray-100 sticky top-[53px] bg-white/95 backdrop-blur-sm z-30">
+                        <button onclick="setProfileTab('posts')" class="flex-1 py-3.5 text-sm transition-colors ${currentState.profileTab === 'posts' ? 'active-tab' : 'text-gray-400 hover:text-gray-600'}">投稿</button>
+                        <button onclick="setProfileTab('blogs')" class="flex-1 py-3.5 text-sm transition-colors ${currentState.profileTab === 'blogs' ? 'active-tab' : 'text-gray-400 hover:text-gray-600'}">ブログ</button>
+                        <button onclick="setProfileTab('events')" class="flex-1 py-3.5 text-sm transition-colors ${currentState.profileTab === 'events' ? 'active-tab' : 'text-gray-400 hover:text-gray-600'}">イベント</button>
+                    </div>
+                    <div class="fade-in">${tabContent}</div>
+                </div>
+            `;
+        }
+
+        function renderMessages() {
+            mainContent.innerHTML = `
+                <div class="p-4">
+                    <h2 class="text-xl font-bold mb-6">メッセージ</h2>
+                    <div class="space-y-4">
+                        ${[1,2,3].map(i => `
+                            <div class="flex items-center gap-4 bg-white p-4 rounded-2xl border border-gray-50 card-shadow hover:bg-gray-50 cursor-pointer transition-colors">
+                                <div class="relative">
+                                    <img src="https://i.pravatar.cc/150?u=${i+30}" class="w-14 h-14 rounded-full object-cover">
+                                    <span class="absolute bottom-0.5 right-0.5 w-3 h-3 bg-green-500 border-2 border-white rounded-full"></span>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex justify-between items-start mb-0.5">
+                                        <h3 class="text-sm font-bold">作家名 ${i}</h3>
+                                        <span class="text-[10px] text-gray-400">14:30</span>
+                                    </div>
+                                    <p class="text-xs text-gray-500 truncate">先日はご購入いただきありがとうございました！作品の使い心地は...</p>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderSearch() {
+            mainContent.innerHTML = `
+                <div class="p-4">
+                    <div class="relative mb-6">
+                        <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                        <input type="text" placeholder="作家・作品・キーワードを検索" class="w-full bg-gray-100 border-none rounded-full py-3.5 pl-12 pr-4 text-sm focus:ring-2 focus:ring-sage focus:bg-white outline-none transition-all">
+                    </div>
+                    <h3 class="font-bold mb-4 text-sm text-gray-400 px-1">カテゴリから探す</h3>
+                    <div class="grid grid-cols-2 gap-3">
+                        ${currentState.categories.map(cat => `
+                            <button onclick="setCategory('${cat}'); navigate('home');" class="bg-white border border-gray-100 p-4 rounded-xl text-left hover:border-sage transition-all card-shadow active:scale-95">
+                                <span class="text-sm font-medium text-gray-700">${cat}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderNotifications() {
+            mainContent.innerHTML = `
+                <div class="p-4">
+                    <h2 class="text-xl font-bold mb-6">通知</h2>
+                    <div class="space-y-1">
+                        ${[1,2,3,4].map(i => `
+                            <div class="flex items-center gap-4 bg-white p-4 border-b border-gray-50 last:border-none">
+                                <img src="https://i.pravatar.cc/150?u=${i+40}" class="w-11 h-11 rounded-full shadow-sm">
+                                <div class="flex-1">
+                                    <p class="text-xs">
+                                        <span class="font-bold">User_${i}</span>さんがあなたの投稿に「いいね」しました。
+                                    </p>
+                                    <span class="text-[10px] text-gray-400 mt-1 block">5分前</span>
+                                </div>
+                                <img src="https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?w=50&h=50&fit=crop" class="w-10 h-10 rounded object-cover">
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        /**
+         * 状態更新ヘルパー
+         */
+        function setCategory(cat) {
+            currentState.activeCategory = cat;
+            render();
+        }
+
+        function setProfileTab(tab) {
+            currentState.profileTab = tab;
+            renderProfile();
+        }
+
+        function openPostModal() {
+            const modal = document.getElementById('post-modal');
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closePostModal() {
+            const modal = document.getElementById('post-modal');
+            modal.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        /**
+         * 初期化処理
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            navigate('home');
+        });
+
+    </script>
+</body>
+</html>
